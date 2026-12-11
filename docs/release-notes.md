@@ -11,6 +11,10 @@
 - Recall: clearer wording on what the payer should expect.
 - Recall diagram: the TIPS note now says that TIPS confirms the return.
 
+### Removed
+
+- Recall: the `WITH` code, which is not a reason for a recall by the originator PSP.
+
 ## 1.1.0 (11 December 2026)
 
 ### Added
