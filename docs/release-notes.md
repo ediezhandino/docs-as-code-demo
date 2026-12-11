@@ -17,3 +17,7 @@
 
 - Instant payment flow with the accepted path and the rejected path.
 - API reference for payment initiation and payment status.
+
+### Added
+
+- Added Right of Withdrawal case
