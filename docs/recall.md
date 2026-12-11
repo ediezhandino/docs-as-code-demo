@@ -32,7 +32,9 @@ The originator PSP can recall a payment on its own initiative for these reasons:
 | ---- | ------------------------------------------------ |
 | DUPL | The payment was sent twice. |
 | TECH | A technical problem produced an erroneous payment. |
+| WITH | The buyer is exercising their right of withdrawal. |
 | FRAD | The payment is suspected to be fraudulent. |
+
 
 The payer can also ask for a recall, and then the reason codes are different:
 
