@@ -1,5 +1,16 @@
 # Release notes
 
+## 1.2.0 (11 December 2026)
+
+### Added
+
+- Recall: what happens when a payer withdraws from a purchase.
+
+### Changed
+
+- Recall: clearer wording on what the payer should expect.
+- Recall diagram: the TIPS note now says that TIPS confirms the return.
+
 ## 1.1.0 (11 December 2026)
 
 ### Added
@@ -17,7 +28,3 @@
 
 - Instant payment flow with the accepted path and the rejected path.
 - API reference for payment initiation and payment status.
-
-### Added
-
-- Added Right of Withdrawal case
