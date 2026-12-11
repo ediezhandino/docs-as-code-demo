@@ -1,0 +1,15 @@
+{
+  "name": "docs-as-code-demo",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Docs-as-code sample: Markdown, Mermaid, Pandoc, OpenAPI and GitHub Actions.",
+  "scripts": {
+    "lint": "make lint",
+    "build": "make all"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "^11.4.0",
+    "@redocly/cli": "^1.25.0",
+    "markdownlint-cli2": "^0.17.0"
+  }
+}

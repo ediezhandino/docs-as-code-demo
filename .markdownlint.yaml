@@ -1,0 +1,5 @@
+# markdownlint rules: https://github.com/DavidAnson/markdownlint
+default: true
+MD013: false              # long lines are fine in prose
+MD024:
+  siblings_only: true     # release notes repeat "Added" and "Changed" under each version

@@ -1,0 +1,72 @@
+/* Shared by the HTML site and the PDF handbook. */
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --accent: #0b5cad;
+  --line: #d1d9e0;
+  --soft: #f6f8fa;
+}
+
+html { font-size: 16px; }
+
+body {
+  margin: 0 auto;
+  max-width: 52rem;
+  padding: 1.5rem 1.5rem 4rem;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+
+h1, h2, h3 { line-height: 1.25; }
+h1 { font-size: 2rem; margin-top: 1.5rem; }
+h2 { font-size: 1.4rem; margin-top: 2.2rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
+h3 { font-size: 1.1rem; margin-top: 1.6rem; }
+
+a { color: var(--accent); }
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9em;
+  background: var(--soft);
+  padding: .1em .3em;
+  border-radius: 4px;
+}
+
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .95rem; }
+th, td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
+th { background: var(--soft); }
+
+figure { margin: 1.5rem 0; text-align: center; }
+figure img { max-width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: .9rem; margin-top: .4rem; }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.2rem;
+  padding: .8rem 0 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: .95rem;
+}
+.site-nav a { text-decoration: none; }
+.site-nav .downloads { margin-left: auto; color: var(--muted); }
+
+/* PDF handbook */
+@page {
+  size: A4;
+  margin: 2cm 2cm 2.2cm;
+  @bottom-center { content: counter(page); color: #59636e; font-size: 9pt; }
+}
+
+@media print {
+  html { font-size: 10.5pt; }
+  body { max-width: none; padding: 0; }
+  .site-nav { display: none; }
+  header#title-block-header { page-break-after: always; padding-top: 30%; }
+  nav#TOC { page-break-after: always; }
+  h1 { page-break-before: always; }
+  header h1, nav h1 { page-break-before: avoid; }
+  table, figure { page-break-inside: avoid; }
+}

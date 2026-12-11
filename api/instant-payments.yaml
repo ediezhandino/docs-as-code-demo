@@ -1,0 +1,261 @@
+openapi: 3.1.0
+info:
+  title: Demo Instant Payments API
+  version: 1.1.0
+  summary: Sample API for a PSP that initiates SCT Inst payments.
+  description: |
+    This API is a documentation sample. It shows an API reference generated
+    from an OpenAPI file and does not describe a real service.
+
+    A payment created through this API either settles or is rejected within
+    the ten seconds that the SCT Inst scheme allows. The response to
+    `POST /payments` therefore already carries the final status in most cases.
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+servers:
+  - url: https://sandbox.instant-demo.test/v1
+    description: Demo sandbox (not live)
+security:
+  - bearerAuth: []
+tags:
+  - name: Payments
+    description: Initiate instant payments and follow their status.
+  - name: Recalls
+    description: Ask for the return of a settled payment.
+paths:
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Initiate an instant payment
+      description: |
+        Creates an SCT Inst payment and waits for its outcome. If no final
+        status arrives within the scheme's time limit, the payment comes back
+        with status `PENDING`; poll `GET /payments/{paymentId}` until it changes.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            example:
+              debtorAccount: ES9121000418450200051332
+              creditorName: Ana Martin
+              creditorAccount: DE89370400440532013000
+              amount:
+                currency: EUR
+                value: '150.00'
+              remittanceInformation: Invoice 2026-118
+      responses:
+        '201':
+          description: The payment was created. Check `status` for the outcome.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              examples:
+                settled:
+                  summary: Settled
+                  value:
+                    paymentId: pay_7Hq2Lx
+                    status: SETTLED
+                    createdAt: '2026-12-11T09:15:02.118Z'
+                    settledAt: '2026-12-11T09:15:03.540Z'
+                rejected:
+                  summary: Rejected by the beneficiary PSP
+                  value:
+                    paymentId: pay_9Kd4Wz
+                    status: REJECTED
+                    reasonCode: AC04
+                    createdAt: '2026-12-11T09:16:40.002Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: The idempotency key was already used with a different request body.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Get the status of a payment
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          description: The payment and its current status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/{paymentId}/recall:
+    post:
+      tags: [Recalls]
+      operationId: requestRecall
+      summary: Request the recall of a settled payment
+      description: |
+        Sends a recall (camt.056) for a payment with status `SETTLED`. The
+        beneficiary PSP decides whether to return the funds, so the recall
+        starts with status `REQUESTED` and changes when the answer arrives.
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecallRequest'
+            example:
+              reason: DUPL
+      responses:
+        '202':
+          description: The recall was sent to the beneficiary PSP.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recall'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        A unique key for this request. A repeated request with the same key
+        returns the result of the first one, and no second payment is created.
+      schema:
+        type: string
+        maxLength: 64
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      description: The identifier returned when the payment was created.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is not valid. `detail` says which field failed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: The access token is missing or has expired.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: No payment exists with this identifier.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Amount:
+      type: object
+      required: [currency, value]
+      properties:
+        currency:
+          type: string
+          enum: [EUR]
+        value:
+          type: string
+          description: Amount with two decimals, sent as a string to avoid rounding.
+          pattern: '^\d{1,9}\.\d{2}$'
+    PaymentRequest:
+      type: object
+      required: [debtorAccount, creditorName, creditorAccount, amount]
+      properties:
+        debtorAccount:
+          type: string
+          description: IBAN of the payer's account.
+        creditorName:
+          type: string
+          description: Payee name, used for Verification of Payee.
+          maxLength: 70
+        creditorAccount:
+          type: string
+          description: IBAN of the payee's account.
+        amount:
+          $ref: '#/components/schemas/Amount'
+        remittanceInformation:
+          type: string
+          maxLength: 140
+    Payment:
+      type: object
+      required: [paymentId, status, createdAt]
+      properties:
+        paymentId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, SETTLED, REJECTED]
+          description: |
+            `PENDING`: no final status yet. `SETTLED`: the payee has the funds.
+            `REJECTED`: the payment did not settle; see `reasonCode`.
+        reasonCode:
+          type: string
+          description: ISO 20022 reason code for a rejected payment, for example AC04 (closed account) or AB05 (timeout at the beneficiary PSP).
+        createdAt:
+          type: string
+          format: date-time
+        settledAt:
+          type: string
+          format: date-time
+    RecallRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [DUPL, TECH, FRAD, AC03, AM09, CUST]
+          description: |
+            DUPL, TECH and FRAD are for recalls on the PSP's own initiative.
+            AC03, AM09 and CUST are for recalls the payer asks for.
+    Recall:
+      type: object
+      required: [recallId, status]
+      properties:
+        recallId:
+          type: string
+        status:
+          type: string
+          enum: [REQUESTED, RETURNED, REFUSED]
+    Problem:
+      type: object
+      description: Error details in the format of RFC 9457.
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
