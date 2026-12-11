@@ -16,7 +16,7 @@ sequenceDiagram
     TIPS->>BPSP: camt.056 forwarded
     alt Beneficiary PSP agrees and the funds are available
         BPSP->>TIPS: pacs.004 payment return
-        Note over TIPS: Settles the return
+        Note over TIPS: Settles and confirms the return
         TIPS-->>OPSP: pacs.004 forwarded
     else Beneficiary PSP refuses
         BPSP->>TIPS: camt.029 negative answer
@@ -32,7 +32,6 @@ The originator PSP can recall a payment on its own initiative for these reasons:
 | ---- | ------------------------------------------------ |
 | DUPL | The payment was sent twice. |
 | TECH | A technical problem produced an erroneous payment. |
-| WITH | The buyer is exercising their right of withdrawal. |
 | FRAD | The payment is suspected to be fraudulent. |
 
 The payer can also ask for a recall, and then the reason codes are different:
