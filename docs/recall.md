@@ -16,7 +16,7 @@ sequenceDiagram
     TIPS->>BPSP: camt.056 forwarded
     alt Beneficiary PSP agrees and the funds are available
         BPSP->>TIPS: pacs.004 payment return
-        Note over TIPS: Settles and confirms the return
+        Note over TIPS: Confirms the return
         TIPS-->>OPSP: pacs.004 forwarded
     else Beneficiary PSP refuses
         BPSP->>TIPS: camt.029 negative answer
